@@ -1,0 +1,304 @@
+<Window x:Class="ADScope.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ADScope" Width="1280" Height="820" MinWidth="980" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+        Loaded="Window_Loaded" Closed="Window_Closed">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="32" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="16,10">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="BoundAsText" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{StaticResource MutedBrush}" />
+                    <Button x:Name="ConnectButton" Content="Connect" Click="Connect_Click" Style="{StaticResource PrimaryButton}" Margin="0" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="28" Height="28" CornerRadius="6" Background="{StaticResource AccentBrush}" Margin="0,0,10,0">
+                        <TextBlock Text="AD" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" />
+                    </Border>
+                    <StackPanel>
+                        <TextBlock Text="ADScope" FontSize="16" FontWeight="SemiBold" />
+                        <TextBlock x:Name="ConnectionText" Foreground="{StaticResource MutedBrush}" FontSize="12" Text="Not connected" />
+                    </StackPanel>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border x:Name="NoticeBanner" Grid.Row="1" Background="#3A2E14" Padding="16,8">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Dismiss" Click="DismissNotice_Click" Style="{StaticResource QuietButton}" />
+                <TextBlock TextWrapping="Wrap" Foreground="#F3D19C"
+                           Text="ADScope changes live Active Directory objects. Use it only on domains you administer. Passwords are never stored and are never written to the session log." />
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="212" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="6" />
+                <ColumnDefinition x:Name="DetailColumn" Width="400" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="16,12">
+                        <TextBlock Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" FontSize="12"
+                                   Text="For domains you administer." />
+                        <Button Content="About and access" Click="About_Click" HorizontalAlignment="Left" Margin="0,8,0,0" Style="{StaticResource QuietButton}" />
+                        <TextBlock x:Name="VersionText" Margin="0,8,0,0" Foreground="{StaticResource MutedBrush}" FontSize="11" />
+                    </StackPanel>
+                    <StackPanel Margin="0,12,0,0">
+                        <RadioButton x:Name="NavSearch" Style="{StaticResource NavButton}" Content="Search" IsChecked="True" Checked="Nav_Checked" />
+                        <RadioButton x:Name="NavDirectory" Style="{StaticResource NavButton}" Content="OU browser" Checked="Nav_Checked" />
+                        <RadioButton x:Name="NavInvestigate" Style="{StaticResource NavButton}" Content="Find accounts" Checked="Nav_Checked" />
+                        <RadioButton x:Name="NavAudit" Style="{StaticResource NavButton}" Content="Session log" Checked="Nav_Checked" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <Grid x:Name="SearchPage" Grid.Column="1" Margin="16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <DockPanel>
+                    <Button x:Name="SearchButton" Content="Search" DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Click="Search_Click" Margin="8,0,0,0" />
+                    <Button x:Name="StopButton" Content="Stop" DockPanel.Dock="Right" Click="Stop_Click" Visibility="Collapsed" Margin="8,0,0,0" />
+                    <Grid>
+                        <TextBox x:Name="SearchBox" FontSize="14" Padding="10,8" KeyDown="SearchBox_KeyDown" TextChanged="SearchBox_TextChanged" />
+                        <TextBlock x:Name="SearchWatermark" Text="Name, sAMAccountName, UPN, email, description, GUID, or SID" Margin="12,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" IsHitTestVisible="False" />
+                    </Grid>
+                </DockPanel>
+                <DockPanel Grid.Row="1" Margin="0,10,0,8">
+                    <Button Content="Export CSV" DockPanel.Dock="Right" Click="ExportSearch_Click" />
+                    <StackPanel Orientation="Horizontal">
+                        <CheckBox x:Name="UsersCheck" Content="Users" IsChecked="True" />
+                        <CheckBox x:Name="ComputersCheck" Content="Computers" IsChecked="True" />
+                        <CheckBox x:Name="GroupsCheck" Content="Groups" IsChecked="True" />
+                        <TextBlock x:Name="SearchCount" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" />
+                    </StackPanel>
+                </DockPanel>
+                <DockPanel Grid.Row="2" Margin="0,0,0,8" LastChildFill="True">
+                    <TextBlock DockPanel.Dock="Left" Text="Recent" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" Margin="0,0,8,0" />
+                    <ListBox x:Name="RecentList" Height="32" BorderThickness="0" Background="Transparent"
+                             ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                             SelectionChanged="RecentList_SelectionChanged">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding DisplayName}" Margin="0,0,10,0" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+                <DataGrid x:Name="ResultsGrid" Grid.Row="3" SelectionChanged="ResultsGrid_SelectionChanged" MouseDoubleClick="ResultsGrid_MouseDoubleClick">
+                    <DataGrid.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Copy distinguished name" Click="CopyDn_Click" />
+                            <MenuItem Header="Copy UPN" Click="CopyUpn_Click" />
+                            <MenuItem Header="Copy SID" Click="CopySid_Click" />
+                            <MenuItem Header="Copy sAMAccountName" Click="CopySam_Click" />
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="" Width="36" CanUserSort="False">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Glyph}" FontFamily="Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Type" Binding="{Binding KindLabel}" Width="90" />
+                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="180" />
+                        <DataGridTextColumn Header="Account" Binding="{Binding Account}" Width="140" />
+                        <DataGridTextColumn Header="UPN / DNS" Binding="{Binding UpnOrDns}" Width="200" />
+                        <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*" />
+                        <DataGridTextColumn Header="OU" Binding="{Binding Ou}" Width="180" />
+                        <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="160" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+
+            <Grid x:Name="DirectoryPage" Grid.Column="1" Margin="16" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="260" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <DockPanel Margin="0,0,12,0">
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8" LastChildFill="True">
+                        <Button x:Name="OuCancelButton" Content="Cancel" DockPanel.Dock="Right" Click="OuCancel_Click" Visibility="Collapsed" Style="{StaticResource QuietButton}" />
+                        <TextBlock Text="Organizational units" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <TextBlock x:Name="OuStatusText" DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,8" Visibility="Collapsed" />
+                    <TreeView x:Name="OuTree" SelectedItemChanged="OuTree_Selected" TreeViewItem.Expanded="OuTree_Expanded" />
+                </DockPanel>
+                <DockPanel Grid.Column="1">
+                    <TextBlock x:Name="OuPathText" DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,8" />
+                    <DataGrid x:Name="OuGrid" SelectionChanged="OuGrid_SelectionChanged">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Type" Binding="{Binding KindLabel}" Width="90" />
+                            <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
+                            <DataGridTextColumn Header="Account" Binding="{Binding Account}" Width="140" />
+                            <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="140" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Grid>
+
+            <Grid x:Name="InvestigatePage" Grid.Column="1" Margin="16" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <WrapPanel>
+                    <RadioButton x:Name="FindStale" Content="Stale" IsChecked="True" />
+                    <RadioButton x:Name="FindLocked" Content="Locked" />
+                    <RadioButton x:Name="FindDisabled" Content="Disabled" />
+                    <RadioButton x:Name="FindExpiring" Content="Passwords expiring" />
+                </WrapPanel>
+                <DockPanel Grid.Row="1" Margin="0,8,0,8">
+                    <Button Content="Run" DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Click="Investigate_Click" />
+                    <Button x:Name="UnlockAllButton" Content="Unlock shown users" DockPanel.Dock="Right" Click="UnlockShown_Click" />
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Days" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" Margin="0,0,8,0" />
+                        <TextBox x:Name="DaysBox" Width="64" Text="90" Margin="0,0,12,0" />
+                        <CheckBox x:Name="FindUsers" Content="Users" IsChecked="True" />
+                        <CheckBox x:Name="FindComputers" Content="Computers" IsChecked="True" />
+                        <CheckBox x:Name="IncludeNever" Content="Include never logged on" />
+                        <CheckBox x:Name="IncludeExpiredPasswords" Content="Include already expired" IsChecked="True" />
+                        <TextBlock x:Name="FindCount" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" />
+                    </StackPanel>
+                </DockPanel>
+                <DataGrid x:Name="FindGrid" Grid.Row="2" SelectionChanged="FindGrid_SelectionChanged">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Type" Binding="{Binding KindLabel}" Width="90" />
+                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="180" />
+                        <DataGridTextColumn Header="Account" Binding="{Binding Account}" Width="140" />
+                        <DataGridTextColumn Header="Last logon (UTC)" Binding="{Binding LastLogon}" Width="150" />
+                        <DataGridTextColumn Header="Password expires (UTC)" Binding="{Binding PasswordExpires}" Width="160" />
+                        <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="160" />
+                        <DataGridTextColumn Header="OU" Binding="{Binding Ou}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+
+            <Grid x:Name="AuditPage" Grid.Column="1" Margin="16" Visibility="Collapsed">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <Button Content="Export log" DockPanel.Dock="Right" Click="ExportAudit_Click" />
+                        <TextBlock Text="Actions this session. Passwords, LAPS secrets, and BitLocker keys are not recorded." TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <DataGrid x:Name="AuditGrid">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Time (UTC)" Binding="{Binding TimestampUtc, StringFormat=yyyy-MM-dd HH:mm:ss}" Width="160" />
+                            <DataGridTextColumn Header="Action" Binding="{Binding Action}" Width="180" />
+                            <DataGridTextColumn Header="Target" Binding="{Binding Target}" Width="*" />
+                            <DataGridTextColumn Header="Result" Binding="{Binding Outcome}" Width="90" />
+                            <DataGridTextColumn Header="Detail" Binding="{Binding Detail}" Width="240" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Grid>
+
+            <GridSplitter Grid.Column="2" Width="6" HorizontalAlignment="Stretch" Background="{StaticResource SidebarBrush}" />
+
+            <Border Grid.Column="3" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1,0,0,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16,12">
+                    <StackPanel>
+                        <TextBlock x:Name="DetailEmpty" Text="Select a user, computer, or group." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="DetailKind" Foreground="{StaticResource AccentBrush}" FontSize="12" FontWeight="SemiBold" />
+                        <TextBlock x:Name="DetailTitle" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,8" />
+                        <WrapPanel x:Name="ActionPanel" Visibility="Collapsed">
+                            <Button x:Name="ResetPasswordButton" Content="Reset password" Click="ResetPassword_Click" />
+                            <Button x:Name="UnlockButton" Content="Unlock" Click="Unlock_Click" />
+                            <Button x:Name="DisableButton" Content="Disable" Style="{StaticResource DangerButton}" Click="Disable_Click" />
+                            <Button x:Name="EnableButton" Content="Enable" Click="Enable_Click" />
+                            <Button x:Name="ForceChangeButton" Content="Force password change" Click="ForceChange_Click" />
+                            <Button x:Name="AddToGroupButton" Content="Add to group" Click="AddToGroup_Click" />
+                            <Button x:Name="RemoveFromGroupButton" Content="Remove from group" Click="RemoveFromGroup_Click" />
+                            <Button x:Name="AddMemberButton" Content="Add member" Click="AddMember_Click" />
+                            <Button x:Name="RemoveMemberButton" Content="Remove member" Click="RemoveMember_Click" />
+                            <Button x:Name="ResetComputerButton" Content="Reset account" Style="{StaticResource DangerButton}" Click="ResetComputer_Click" />
+                            <Button x:Name="RdpButton" Content="RDP" Click="Rdp_Click" />
+                            <Button x:Name="PingButton" Content="Ping" Click="Ping_Click" />
+                            <Button x:Name="ShareButton" Content="Open C$" Click="Share_Click" />
+                            <Button x:Name="EffectiveButton" Content="Effective groups" Click="Effective_Click" />
+                            <Button x:Name="AclButton" Content="Who has permission" Click="Acl_Click" />
+                            <Button x:Name="AducButton" Content="Open ADUC" Click="Aduc_Click" />
+                            <Button Content="Copy DN" Click="CopyDetailDn_Click" />
+                        </WrapPanel>
+                        <ItemsControl x:Name="FieldList" Margin="0,8,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="148" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Label}" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Top" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                                        <Button Grid.Column="2" Content="Copy" Style="{StaticResource QuietButton}" Visibility="{Binding CopyVisibility}" Click="CopyField_Click" Tag="{Binding CopyText}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock x:Name="MemberHeading" Style="{StaticResource SectionLabel}" Text="Member of" Visibility="Collapsed" />
+                        <Button x:Name="NestedButton" Content="Load nested groups" Click="Nested_Click" Visibility="Collapsed" HorizontalAlignment="Left" />
+                        <TreeView x:Name="MemberTree" MaxHeight="220" Margin="0,6,0,0" Visibility="Collapsed" />
+
+                        <StackPanel x:Name="LapsPanel" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource SectionLabel}" Text="LAPS local administrator password" />
+                            <TextBlock TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" Text="Shown only if this account can read the LAPS attribute. The value is not written to the session log." />
+                            <TextBlock x:Name="LapsMeta" Margin="0,6,0,6" TextWrapping="Wrap" />
+                            <DockPanel>
+                                <Button x:Name="LapsToggle" Content="Show" Click="LapsToggle_Click" />
+                                <Button Content="Copy" Click="LapsCopy_Click" Margin="8,0,0,0" />
+                                <TextBlock x:Name="LapsValue" Margin="10,0,0,0" VerticalAlignment="Center" FontFamily="Consolas" Text="••••••••" />
+                            </DockPanel>
+                        </StackPanel>
+
+                        <StackPanel x:Name="BitLockerPanel" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource SectionLabel}" Text="BitLocker recovery" />
+                            <Button Content="Load recovery keys" Click="BitLocker_Click" HorizontalAlignment="Left" />
+                            <TextBlock x:Name="BitLockerStatus" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{StaticResource MutedBrush}" />
+                            <StackPanel x:Name="BitLockerKeys" />
+                        </StackPanel>
+
+                        <TextBlock x:Name="EffectiveHeading" Style="{StaticResource SectionLabel}" Text="Effective security groups" Visibility="Collapsed" />
+                        <TextBlock x:Name="EffectiveNote" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" Visibility="Collapsed"
+                                   Text="tokenGroups includes nested security groups and the primary group. Distribution groups are not in the token." />
+                        <ListBox x:Name="EffectiveList" MaxHeight="180" Visibility="Collapsed" />
+
+                        <TextBlock x:Name="AclHeading" Style="{StaticResource SectionLabel}" Text="Permissions on this object" Visibility="Collapsed" />
+                        <TextBlock x:Name="AclOwner" TextWrapping="Wrap" Visibility="Collapsed" />
+                        <ListBox x:Name="AclList" MaxHeight="220" Visibility="Collapsed" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="3" Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="12,0">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="For domains you administer." VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" />
+                <TextBlock x:Name="StatusText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="Ready." />
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

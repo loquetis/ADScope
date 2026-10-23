@@ -1,0 +1,32 @@
+<Window x:Class="ADScope.Dialogs.ConnectWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Connect to Active Directory"
+        Width="520" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{StaticResource BgBrush}"
+        Foreground="{StaticResource TextBrush}">
+    <StackPanel Margin="22">
+        <TextBlock Text="Connect" FontSize="20" FontWeight="SemiBold" />
+        <TextBlock Margin="0,6,0,12" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}"
+                   Text="ADScope uses the signed-in Windows account unless you choose a different one. The password is handed to Windows for the bind and is not saved." />
+        <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{StaticResource WarnBrush}" Margin="0,0,0,12" Visibility="Collapsed" />
+        <TextBlock Text="Domain" Foreground="{StaticResource MutedBrush}" />
+        <TextBox x:Name="DomainBox" Margin="0,4,0,10" />
+        <TextBlock Text="Domain controller (optional)" Foreground="{StaticResource MutedBrush}" />
+        <TextBox x:Name="DcBox" Margin="0,4,0,10" />
+        <RadioButton x:Name="IntegratedRadio" Content="Use my Windows account" IsChecked="True" Margin="0,4,0,6" />
+        <RadioButton x:Name="ExplicitRadio" Content="Use a different account" Margin="0,0,0,8" />
+        <DockPanel Margin="0,0,0,8">
+            <Button x:Name="PromptButton" Content="Sign in…" Click="Prompt_Click" DockPanel.Dock="Right" />
+            <TextBlock x:Name="CredStatus" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" Text="No alternate credentials yet." TextWrapping="Wrap" />
+        </DockPanel>
+        <CheckBox x:Name="PreferLdapsBox" Content="Prefer LDAPS (port 636)" IsChecked="True" Margin="0,4,0,6" />
+        <CheckBox x:Name="RequireLdapsBox" Content="Require LDAPS (do not fall back to signed LDAP)" Margin="0,0,0,14" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Cancel" Click="Cancel_Click" IsCancel="True" />
+            <Button Content="Connect" Style="{StaticResource PrimaryButton}" Click="Connect_Click" IsDefault="True" />
+        </StackPanel>
+    </StackPanel>
+</Window>

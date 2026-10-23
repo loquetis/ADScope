@@ -1,0 +1,19 @@
+<Window x:Class="ADScope.Dialogs.PickerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Find a directory object" Width="560" Height="480"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}">
+    <DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Cancel" IsCancel="True" />
+            <Button Content="Select" Style="{StaticResource PrimaryButton}" Click="Select_Click" IsDefault="True" />
+        </StackPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <Button Content="Search" DockPanel.Dock="Right" Click="Search_Click" Style="{StaticResource PrimaryButton}" />
+            <TextBox x:Name="QueryBox" KeyDown="QueryBox_KeyDown" />
+        </DockPanel>
+        <TextBlock x:Name="PromptText" DockPanel.Dock="Top" Margin="0,0,0,8" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
+        <ListBox x:Name="Results" MouseDoubleClick="Select_Click" />
+    </DockPanel>
+</Window>
