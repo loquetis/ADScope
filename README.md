@@ -110,3 +110,8 @@ Domain Admins can do all of these. Account Operators, or an OU delegation that g
 - Resetting a computer account sets the trust password the way ADUC does (the lowercase computer name). ADScope does not display that password. The computer cannot authenticate until its secure channel is repaired or it rejoins.
 - Alternate credentials are held by the LDAP connection in memory until you disconnect or exit. They are not stored in Recent, the session log, or CSV export.
 - The UI was built and published from the source here. It has to be exercised against a real domain on Windows; this repository’s tests cover the directory logic, not a live domain controller.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report issues and open pull requests. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
