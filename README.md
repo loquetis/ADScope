@@ -115,3 +115,7 @@ Domain Admins can do all of these. Account Operators, or an OU delegation that g
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report issues and open pull requests. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
+## License
+
+MIT, see [LICENSE](LICENSE).
+
